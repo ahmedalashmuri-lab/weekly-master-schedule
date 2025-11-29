@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weekly Master Schedule</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Base Reset & Typography */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        /* Container for A4 Landscape Ratio */
+        .page-container {
+            width: 100%;
+            max-width: 1400px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px -10px rgba(0,0,0,0.1);
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+        }
+
+        /* Background Decor */
+        .bg-blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.4;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .blob-1 { top: -10%; left: -5%; width: 400px; height: 400px; background: #c7d2fe; }
+        .blob-2 { bottom: -10%; right: -5%; width: 400px; height: 400px; background: #fecaca; }
+        .blob-3 { top: 20%; right: 20%; width: 300px; height: 300px; background: #fef3c7; }
+
+        /* Content Wrapper */
+        .content {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            font-family: 'Amiri', serif;
+            font-size: 42px;
+            font-weight: 700;
+            background: linear-gradient(to right, #1e293b, #475569);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 5px;
+            line-height: 1.2;
+        }
+
+        .subtitle {
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        /* Grid System */
+        .schedule-grid {
+            display: grid;
+            grid-template-columns: 100px repeat(7, 1fr); /* Time + 7 Days */
+            gap: 8px;
+            width: 100%;
+        }
+
+        /* Generic Cell Styles */
+        .cell {
+            border-radius: 12px;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            min-height: 70px;
+            position: relative;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            border: 1px solid rgba(255,255,255,0.3);
+            transition: transform 0.2s;
+        }
+
+        .cell-text {
+            color: white;
+            font-weight: 700;
+            font-size: 14px;
+            line-height: 1.2;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .cell-sub {
+            color: rgba(255,255,255,0.9);
+            font-size: 11px;
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        .cell-icon {
+            width: 20px;
+            height: 20px;
+            margin-bottom: 4px;
+            stroke: rgba(255,255,255,0.85);
+            fill: none;
+            stroke-width: 2.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            filter: drop-shadow(0 1px 1px rgba(0,0,0,0.1));
+        }
+
+        /* Headers (Time & Days) */
+        .header-cell {
+            background: linear-gradient(135deg, #334155, #1e293b);
+            color: white;
+            text-transform: uppercase;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            padding: 12px 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Time Labels */
+        .time-label {
+            background: rgba(241, 245, 249, 0.6);
+            border: 1px solid #e2e8f0;
+            color: #64748b;
+            font-family: monospace;
+            font-size: 11px;
+            font-weight: 700;
+            box-shadow: none;
+        }
+
+        /* Empty Block */
+        .empty {
+            background: rgba(241, 245, 249, 0.4);
+            border: 1px dashed #cbd5e1;
+            box-shadow: none;
+        }
+
+        /* Specific Gradients */
+        .grad-running { background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%); }
+        .grad-german { background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%); }
+        .grad-dev { background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%); }
+        .grad-supply { background: linear-gradient(135deg, #f97316 0%, #ea580c 100%); }
+        .grad-emarketing { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); }
+        .grad-cs { background: linear-gradient(135deg, #ec4899 0%, #db2777 100%); }
+        .grad-design { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+        .grad-persian { background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%); }
+        .grad-islamic { background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%); }
+        .grad-navi { 
+            background: linear-gradient(135deg, #fcd34d 0%, #fbbf24 100%); 
+            border: 1px solid #fcd34d;
+        }
+        .grad-gym { 
+            background: linear-gradient(135deg, #fde047 0%, #eab308 100%); 
+        }
+        .grad-spirit { background: linear-gradient(135deg, #22d3ee 0%, #0891b2 100%); }
+
+        /* Text Overrides */
+        .text-dark { color: #451a03; text-shadow: none; }
+        .icon-dark { stroke: rgba(69, 26, 3, 0.6); }
+        
+        .navi-text { 
+            font-size: 32px; 
+            font-weight: 800; 
+            letter-spacing: -1px;
+            color: #1e293b;
+            text-shadow: none;
+        }
+
+        .arabic-text {
+            font-family: 'Amiri', serif;
+            font-size: 18px;
+        }
+        
+        .big-text { font-size: 16px; }
+
+        /* Grid Spans */
+        .col-3 { grid-column: span 3; }
+        .col-4 { grid-column: span 4; }
+        .col-7 { grid-column: span 7; }
+        .row-2 { grid-row: span 2; }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            margin-top: 30px;
+        }
+        .footer-arabic {
+            font-family: 'Amiri', serif;
+            font-size: 28px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+        .footer-quote {
+            font-style: italic;
+            color: #64748b;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        /* SVG Definitions */
+        .svg-icon { display: block; margin: 0 auto; }
+        
+    </style>
+</head>
+<body>
+
+    <div class="page-container">
+        <!-- Background Blobs -->
+        <div class="bg-blob blob-1"></div>
+        <div class="bg-blob blob-2"></div>
+        <div class="bg-blob blob-3"></div>
+
+        <div class="content">
+            <header>
+                <h1>بسم الله الرحمن الرحيم</h1>
+                <div class="subtitle">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                    Weekly Master Schedule
+                </div>
+            </header>
+
+            <div class="schedule-grid">
+                
+                <!-- HEADER ROW -->
+                <div class="cell header-cell">Time</div>
+                <div class="cell header-cell">Monday</div>
+                <div class="cell header-cell">Tuesday</div>
+                <div class="cell header-cell">Wednesday</div>
+                <div class="cell header-cell">Thursday</div>
+                <div class="cell header-cell">Friday</div>
+                <div class="cell header-cell">Saturday</div>
+                <div class="cell header-cell">Sunday</div>
+
+                <!-- ROW 1 (6:00 - 7:30) -->
+                <div class="cell time-label">6:00 - 7:30 AM</div>
+                <!-- Running x 7 -->
+                <div class="cell grad-running" style="grid-column: span 7; display: grid; grid-template-columns: repeat(7, 1fr); padding: 0; gap: 8px; background: none; box-shadow: none; border: none;">
+                   <!-- Inner Grid for uniformity -->
+                   <div class="cell grad-running"><svg class="cell-icon icon-dark" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg><div class="cell-text text-dark">Running</div><div class="cell-sub text-dark">5km</div></div>
+                   <div class="cell grad-running"><svg class="cell-icon icon-dark" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg><div class="cell-text text-dark">Running</div><div class="cell-sub text-dark">5km</div></div>
+                   <div class="cell grad-running"><svg class="cell-icon icon-dark" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg><div class="cell-text text-dark">Running</div><div class="cell-sub text-dark">5km</div></div>
+                   <div class="cell grad-running"><svg class="cell-icon icon-dark" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg><div class="cell-text text-dark">Running</div><div class="cell-sub text-dark">5km</div></div>
+                   <div class="cell grad-running"><svg class="cell-icon icon-dark" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg><div class="cell-text text-dark">Running</div><div class="cell-sub text-dark">5km</div></div>
+                   <div class="cell grad-running"><svg class="cell-icon icon-dark" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg><div class="cell-text text-dark">Running</div><div class="cell-sub text-dark">5km</div></div>
+                   <div class="cell grad-running"><svg class="cell-icon icon-dark" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg><div class="cell-text text-dark">Running</div><div class="cell-sub text-dark">5km</div></div>
+                </div>
+
+                <!-- ROW 2 (7:30 - 8:30) -->
+                <div class="cell time-label">7:30 - 8:30 AM</div>
+                <div class="cell grad-german col-7">
+                    <svg class="cell-icon" viewBox="0 0 24 24"><path d="m5 8 6 6"></path><path d="m4 14 6-6 2-3"></path><path d="M2 5h12"></path><path d="M7 2h1"></path><path d="m22 22-5-10-5 10"></path><path d="M14 18h6"></path></svg>
+                    <div class="cell-text">aktives Zuhören für Deutsch</div>
+                    <div class="cell-sub">Active Listening (German)</div>
+                </div>
+
+                <!-- ROW 3 (8:30 - 11:30) -->
+                <div class="cell time-label" style="height: 90px;">8:30 - 11:30 AM</div>
+                <div class="cell grad-dev">
+                    <svg class="cell-icon" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+                    <div class="cell-text">Development Studies</div>
+                </div>
+                <div class="cell grad-supply">
+                    <svg class="cell-icon" viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+                    <div class="cell-text">Supply Chain Mgmt</div>
+                </div>
+                <div class="cell grad-emarketing">
+                    <svg class="cell-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+                    <div class="cell-text">E-Marketing</div>
+                </div>
+                <div class="cell grad-cs">
+                    <svg class="cell-icon" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2" ry="2"></rect><rect x="9" y="9" width="6" height="6"></rect><line x1="9" y1="1" x2="9" y2="4"></line><line x1="15" y1="1" x2="15" y2="4"></line><line x1="9" y1="20" x2="9" y2="23"></line><line x1="15" y1="20" x2="15" y2="23"></line><line x1="20" y1="9" x2="23" y2="9"></line><line x1="20" y1="14" x2="23" y2="14"></line><line x1="1" y1="9" x2="4" y2="9"></line><line x1="1" y1="14" x2="4" y2="14"></line></svg>
+                    <div class="cell-text">Computer Science</div>
+                </div>
+                <div class="cell grad-design col-3">
+                    <svg class="cell-icon" viewBox="0 0 24 24"><path d="m12 19 7-7 3 3-7 7-3-3z"></path><path d="m18 13-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path><path d="m2 2 7.586 7.586"></path><circle cx="11" cy="11" r="2"></circle></svg>
+                    <div class="cell-text big-text">Designing</div>
+                </div>
+
+                <!-- ROW 4 (11:30 - 1:00) -->
+                <div class="cell time-label">11:30 AM - 1 PM</div>
+                <div class="cell grad-persian col-7">
+                    <svg class="cell-icon" viewBox="0 0 24 24"><path d="m5 8 6 6"></path><path d="m4 14 6-6 2-3"></path><path d="M2 5h12"></path><path d="M7 2h1"></path><path d="m22 22-5-10-5 10"></path><path d="M14 18h6"></path></svg>
+                    <div class="cell-text arabic-text">شنیدن فعال برای زبان فارسی</div>
+                    <div class="cell-sub">Active Listening (Persian)</div>
+                </div>
+
+                <!-- ROW 5 (2:30 - 3:30) -->
+                <div class="cell time-label">2:30 - 3:30 PM</div>
+                <!-- Mon -->
+                <div class="cell grad-islamic row-2">
+                    <svg class="cell-icon" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+                    <div class="cell-text">Islamic Financial System</div>
+                </div>
+                <!-- Tue -->
+                <div class="cell empty"></div>
+                <!-- Wed -->
+                <div class="cell grad-emarketing row-2">
+                    <svg class="cell-icon" viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+                    <div class="cell-text">Integrated Marketing and communication</div>
+                </div>
+                <!-- Thu-Sun -->
+                <div class="cell grad-navi col-4 row-2">
+                    <svg class="cell-icon icon-dark" style="width: 30px; height: 30px;" viewBox="0 0 24 24"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"></path></svg>
+                    <div class="cell-text navi-text">NAVI-Q</div>
+                </div>
+
+                <!-- ROW 6 (3:30 - 5:30) -->
+                <div class="cell time-label">3:30 - 5:30 PM</div>
+                <!-- Mon taken by rowspan -->
+                <!-- Tue -->
+                <div class="cell grad-islamic">
+                    <svg class="cell-icon" viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+                    <div class="cell-text">Managerial Economics</div>
+                </div>
+                <!-- Wed, Thu, Fri, Sat, Sun taken by rowspan -->
+
+                <!-- ROW 7 (5:50 - 6:40) -->
+                <div class="cell time-label">5:50 - 6:40 PM</div>
+                <div class="cell empty"></div>
+                <!-- Tue -->
+                <div class="cell grad-gym">
+                     <svg class="cell-icon icon-dark" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11"></path><path d="m21 21-1-1"></path><path d="m3 3 1 1"></path><path d="m18 22 4-4"></path><path d="m2 6 4-4"></path><path d="m3 10 7-7"></path><path d="m14 21 7-7"></path></svg>
+                     <div class="cell-text text-dark">Gym</div>
+                </div>
+                <div class="cell empty"></div>
+                <!-- Thu -->
+                <div class="cell grad-gym">
+                     <svg class="cell-icon icon-dark" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11"></path><path d="m21 21-1-1"></path><path d="m3 3 1 1"></path><path d="m18 22 4-4"></path><path d="m2 6 4-4"></path><path d="m3 10 7-7"></path><path d="m14 21 7-7"></path></svg>
+                     <div class="cell-text text-dark">Gym</div>
+                </div>
+                <div class="cell empty"></div>
+                <!-- Sat -->
+                <div class="cell grad-gym">
+                     <svg class="cell-icon icon-dark" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11"></path><path d="m21 21-1-1"></path><path d="m3 3 1 1"></path><path d="m18 22 4-4"></path><path d="m2 6 4-4"></path><path d="m3 10 7-7"></path><path d="m14 21 7-7"></path></svg>
+                     <div class="cell-text text-dark">Gym</div>
+                </div>
+                <div class="cell empty"></div>
+
+                <!-- ROW 8 (7:00 - 7:50) -->
+                <div class="cell time-label">7:00 - 7:50 PM</div>
+                <div class="cell grad-spirit col-7">
+                    <svg class="cell-icon" viewBox="0 0 24 24"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"></path></svg>
+                    <div class="cell-text">Spirituality</div>
+                </div>
+
+                <!-- ROW 9 (8:00 - 9:30) -->
+                <div class="cell time-label">8:00 - 9:30 PM</div>
+                <div class="cell col-7" style="background: rgba(241, 245, 249, 0.5); border: 1px solid #cbd5e1; color: #94a3b8;">
+                    <svg class="cell-icon" style="stroke: #94a3b8;" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>
+                    <div class="cell-text" style="color: #64748b; font-weight: 500;">Rest & Recovery</div>
+                </div>
+
+                <!-- ROW 10 (9:30 - 11:00) -->
+                <div class="cell time-label">9:30 - 11:00 PM</div>
+                <div class="cell empty"></div>
+                <div class="cell empty"></div>
+                <!-- Wed -->
+                <div class="cell grad-gym">
+                     <svg class="cell-icon icon-dark" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11"></path><path d="m21 21-1-1"></path><path d="m3 3 1 1"></path><path d="m18 22 4-4"></path><path d="m2 6 4-4"></path><path d="m3 10 7-7"></path><path d="m14 21 7-7"></path></svg>
+                     <div class="cell-text text-dark">Gym</div>
+                </div>
+                <div class="cell empty"></div>
+                <!-- Fri -->
+                <div class="cell grad-gym">
+                     <svg class="cell-icon icon-dark" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11"></path><path d="m21 21-1-1"></path><path d="m3 3 1 1"></path><path d="m18 22 4-4"></path><path d="m2 6 4-4"></path><path d="m3 10 7-7"></path><path d="m14 21 7-7"></path></svg>
+                     <div class="cell-text text-dark">Gym</div>
+                </div>
+                <div class="cell empty"></div>
+                <!-- Sun -->
+                <div class="cell grad-gym">
+                     <svg class="cell-icon icon-dark" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11"></path><path d="m21 21-1-1"></path><path d="m3 3 1 1"></path><path d="m18 22 4-4"></path><path d="m2 6 4-4"></path><path d="m3 10 7-7"></path><path d="m14 21 7-7"></path></svg>
+                     <div class="cell-text text-dark">Gym</div>
+                </div>
+
+            </div>
+
+            <footer>
+                <h2 class="footer-arabic">تنال من أحلامك بقدر ما تتعنى</h2>
+                <p class="footer-quote">"You achieve your dreams as much as you strive"</p>
+            </footer>
+        </div>
+    </div>
+
+</body>
+</html>
